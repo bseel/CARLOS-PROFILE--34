@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MC CARLOS | Dashboard</title>
+    <style>
+        :root {
+            --main-color: #5865F2;
+            --bg-dark: #050505;
+            --gold: #FFD700;
+            --glass: rgba(255, 255, 255, 0.05);
+            --danger: #ff4444;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; cursor: crosshair !important; }
+        body { background-color: var(--bg-dark); color: white; font-family: 'Segoe UI', sans-serif; height: 100vh; display: flex; overflow: hidden; }
+        
+        .main-wrapper { display: flex; width: 100%; height: 100vh; padding: 20px; gap: 20px; }
+
+        /* قسم الشات */
+        .right-section { 
+            flex: 1.3; 
+            background: var(--glass); 
+            backdrop-filter: blur(15px); 
+            border-radius: 25px; 
+            border: 1px solid rgba(255, 255, 255, 0.1); 
+            display: flex; 
+            flex-direction: column; 
+        }
+
+        #chat-messages { flex: 1; padding: 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; }
+
+        .message { 
+            background: rgba(255, 255, 255, 0.03); 
+            padding: 12px; 
+            border-radius: 15px; 
+            border-right: 4px solid var(--main-color); 
+            display: flex; 
+            align-items: center; 
+            gap: 12px; 
+        }
+
+        .avatar { width: 40px; height: 40px; border-radius: 50%; border: 2px solid var(--main-color); object-fit: cover; }
+
+        .delete-btn { background: none; border: none; color: var(--danger); font-size: 20px; cursor: pointer !important; margin-right: auto; opacity: 0.6; transition: 0.3s; }
+        .delete-btn:hover { opacity: 1; transform: scale(1.2); }
+
+        /* قسم البروفايل */
+        .left-section { flex: 0.7; display: flex; justify-content: center; align-items: center; }
+
+        .profile-card { 
+            background: #111; 
+            padding: 50px 30px; 
+            border-radius: 40px; 
+            border: 2px solid var(--gold); 
+            text-align: center; 
+            width: 100%; 
+            box-shadow: 0 0 30px rgba(255, 215, 0, 0.1); 
+        }
+
+        .admin-badge { 
+            background: var(--gold); 
+            color: black; 
+            padding: 4px 12px; 
+            border-radius: 8px; 
+            font-size: 12px; 
+            font-weight: bold; 
+            letter-spacing: 1px;
+            margin-bottom: 15px;
+            display: inline-block;
+        }
+
+        .input-box { padding: 20px; background: rgba(0, 0, 0, 0.2); border-top: 1px solid rgba(255, 255, 255, 0.1); display: flex; gap: 10px; }
+        .input-box input { flex: 1; background: #000; border: 1px solid #333; padding: 15px; border-radius: 12px; color: white; outline: none; border: 1px solid var(--main-color); }
+        .send-btn { background: var(--main-color); border: none; color: white; padding: 0 25px; border-radius: 12px; font-weight: bold; cursor: pointer !important; }
+    </style>
+</head>
+<body>
+
+    <div class="main-wrapper">
+        <div class="right-section">
+            <div style="padding: 15px; text-align: center; border-bottom: 1px solid rgba(255,255,255,0.1); color: var(--main-color); font-weight: bold;">
+                نظام الدردشة - تحكم المسؤول
+            </div>
+            <div id="chat-messages"></div>
+            <div class="input-box">
+                <input type="text" id="msg-input" placeholder="اكتب رسالتك هنا...">
+                <button class="send-btn" onclick="sendMessage()">إرسال</button>
+            </div>
+        </div>
+
+        <div class="left-section">
+            <div class="profile-card">
+                <span class="admin-badge">OFFICIAL OWNER</span>
+                <div id="user-display">
+                    <img id="main-pfp" src="" style="width:110px; height:110px; border-radius:50%; border:3px solid var(--gold); margin-bottom:15px; object-fit:cover;">
+                    <h1 style="font-size: 2.5rem; color: white;">MC CARLOS</h1>
+                    <p style="color: #666; margin-top: 10px;">الحالة: متصل (مسؤول)</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 1. ضَع رابط صورتك هنا لكي تظهر في كل مكان
+        const MY_IMAGE_URL = "https://cdn.discordapp.com/avatars/1157089566520524900/9610f47530fb71efda8e6eeb61452ea6.png?size=1024"; 
+
+        // تحميل الرسائل عند فتح الصفحة
+        window.onload = () => {
+            // تحديث صورة البروفايل الرئيسية
+            const mainPfp = document.getElementById('main-pfp');
+            mainPfp.src = MY_IMAGE_URL || "https://cdn.discordapp.com/embed/avatars/0.png";
+            
+            loadMessages();
+        };
+
+        // وظيفة الإرسال
+        function sendMessage() {
+            const input = document.getElementById('msg-input');
+            if (input.value.trim() !== "") {
+                const msg = {
+                    name: "MC CARLOS",
+                    text: input.value,
+                    // استخدام صورتك الخاصة في الرسائل
+                    pfp: MY_IMAGE_URL || "https://cdn.discordapp.com/embed/avatars/0.png",
+                    time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+                };
+
+                saveMessage(msg);
+                input.value = "";
+            }
+        }
+
+        // حفظ الرسالة في الذاكرة المحلية
+        function saveMessage(msg) {
+            let history = JSON.parse(localStorage.getItem('mc_chat_history')) || [];
+            history.push(msg);
+            localStorage.setItem('mc_chat_history', JSON.stringify(history));
+            loadMessages(); 
+        }
+
+        // عرض الرسائل في الشاشة
+        function loadMessages() {
+            const container = document.getElementById('chat-messages');
+            const history = JSON.parse(localStorage.getItem('mc_chat_history')) || [];
+            container.innerHTML = "";
+
+            history.forEach((msg, index) => {
+                const div = document.createElement('div');
+                div.className = 'message';
+                div.innerHTML = `
+                    <img src="${msg.pfp}" class="avatar">
+                    <div style="flex: 1;">
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <b style="color: var(--gold); font-size: 14px;">${msg.name}</b>
+                            <small style="color: #444; font-size: 10px;">${msg.time}</small>
+                        </div>
+                        <p style="margin-top: 4px;">${msg.text}</p>
+                    </div>
+                    <button class="delete-btn" onclick="deleteMessage(${index})">×</button>
+                `;
+                container.appendChild(div);
+            });
+            container.scrollTop = container.scrollHeight;
+        }
+
+        // حذف رسالة محددة
+        function deleteMessage(index) {
+            let history = JSON.parse(localStorage.getItem('mc_chat_history')) || [];
+            history.splice(index, 1);
+            localStorage.setItem('mc_chat_history', JSON.stringify(history));
+            loadMessages();
+        }
+
+        // تفعيل الإرسال عند الضغط على مفتاح Enter
+        document.getElementById('msg-input').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') sendMessage();
+        });
+    </script>
+</body>
+</html>
